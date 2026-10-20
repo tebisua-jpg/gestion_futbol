@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# PyCharm / VS Code
+.idea/
+.vscode/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Datos generados por la aplicación (los CSV se crean automáticamente)
+datos/*.csv
+datos/*.tmp
+!datos/.gitkeep
+
+# Variables de entorno
+.env
