@@ -1,3 +1,4 @@
+from app.seguridad import instalar_seguridad
 """Punto de entrada de la aplicación FastAPI."""
 
 from contextlib import asynccontextmanager
@@ -63,6 +64,7 @@ def crear_app(directorio_datos: Path | None = None) -> FastAPI:
         openapi_tags=ETIQUETAS,
         lifespan=ciclo_de_vida,
     )
+    instalar_seguridad(app)
     app.state.directorio_datos = (
         Path(directorio_datos) if directorio_datos else obtener_directorio_datos()
     )

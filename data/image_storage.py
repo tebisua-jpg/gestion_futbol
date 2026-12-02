@@ -23,7 +23,7 @@ def save_image(file: UploadFile):
         bucket=client.storage.from_(os.environ['SUPABASE_BUCKET'])
         path='jugadores/'+name
         bucket.upload(path,content,{'content-type':mime})
-        return bucket.get_public_url(path)
+        return '/multimedia/fotos/'+name
     IMAGES_DIR.mkdir(parents=True,exist_ok=True)
     (IMAGES_DIR/name).write_bytes(content)
     return '/images/'+name
