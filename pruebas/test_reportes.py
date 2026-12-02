@@ -90,11 +90,23 @@ def test_reporte_del_equipo(cliente, escenario):
 
 
 def test_reporte_del_equipo_vacio(cliente):
-    assert cliente.get("/reportes/equipo").json() == {
+    respuesta = cliente.get("/reportes/equipo")
+    assert respuesta.status_code == 200
+    assert respuesta.json() == {
         "cantidad_jugadores": 0,
         "total_partidos": 0,
         "goles_totales": 0,
         "goles_contra_totales": 0,
         "asistencias_totales": 0,
         "porcentaje_asistencia_promedio": 0.0,
+        "jugadores_activos": 0,
+        "jugadores_inactivos": 0,
+        "total_entrenamientos": 0,
+        "partidos_ganados": 0,
+        "partidos_empatados": 0,
+        "partidos_perdidos": 0,
+        "diferencia_goles": 0,
+        "porcentaje_victorias": 0.0,
     }
+
+

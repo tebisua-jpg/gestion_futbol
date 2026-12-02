@@ -1,0 +1,61 @@
+
+{% set iconos = {
+    'jugadores': 'fa-users',
+    'entrenamientos': 'fa-dumbbell',
+    'asistencias': 'fa-clipboard-check',
+    'partidos': 'fa-futbol',
+    'estadisticas': 'fa-chart-column'
+} %}
+
+{% set nombres = {
+    'jugadores': 'Jugadores',
+    'entrenamientos': 'Entrenamientos',
+    'asistencias': 'Asistencias',
+    'partidos': 'Partidos',
+    'estadisticas': 'Estadísticas'
+} %}
+
+<nav class="navbar app-navbar" aria-label="Navegación principal">
+
+    <div class="navbar-brand">
+        <a class="navbar-item brand" href="/web">
+            <span class="brand-icon">
+                <i class="fa-solid fa-futbol"></i>
+            </span>
+
+            <span>
+                GESTIÓN FÚTBOL
+                <small>Sistema de administración deportiva</small>
+            </span>
+        </a>
+    </div>
+
+    <div class="navlinks">
+
+        <a href="/web"
+           class="{{ 'active' if request.url.path == '/web' else '' }}">
+            <i class="fa-solid fa-house"></i>
+            Inicio
+        </a>
+
+        {% for m in modulos %}
+        <a href="/web/{{ m }}"
+           class="{{ 'active' if modulo == m else '' }}">
+            <i class="fa-solid {{ iconos.get(m, 'fa-folder') }}"></i>
+            {{ nombres.get(m, m|capitalize) }}
+        </a>
+        {% endfor %}
+
+        <a href="/web/reportes/resumen"
+           class="{{ 'active' if request.url.path == '/web/reportes/resumen' else '' }}">
+            <i class="fa-solid fa-chart-pie"></i>
+            Reportes
+        </a>
+        <a href="/docs" target="_blank" rel="noopener noreferrer">
+            <i class="fa-solid fa-code"></i>
+            API
+        </a>
+
+    </div>
+
+</nav>

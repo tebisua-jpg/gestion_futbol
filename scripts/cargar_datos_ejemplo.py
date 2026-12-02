@@ -19,7 +19,7 @@ from app.esquemas.entrenamiento import EntrenamientoBase  # noqa: E402
 from app.esquemas.estadistica import EstadisticaBase  # noqa: E402
 from app.esquemas.jugador import JugadorBase  # noqa: E402
 from app.esquemas.partido import PartidoBase  # noqa: E402
-from app.repositorios.almacen import Almacen  # noqa: E402
+from data.almacen import crear_almacen  # noqa: E402
 from app.servicios.asistencias import ServicioAsistencias  # noqa: E402
 from app.servicios.entrenamientos import ServicioEntrenamientos  # noqa: E402
 from app.servicios.estadisticas import ServicioEstadisticas  # noqa: E402
@@ -63,7 +63,7 @@ ESTADISTICAS = [
 
 
 def cargar() -> None:
-    almacen = Almacen(obtener_directorio_datos())
+    almacen = crear_almacen(obtener_directorio_datos())
     if almacen.jugadores.listar():
         print("Ya existen jugadores registrados: no se cargaron datos de ejemplo.")
         return

@@ -1,0 +1,376 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<section class="dashboard-hero">
+    <div>
+        <p class="dashboard-eyebrow">
+            CENTRO DE CONTROL DEPORTIVO
+        </p>
+
+        <h1>Panel del equipo</h1>
+
+        <p>
+            Sistema de gestión, seguimiento y
+            rendimiento deportivo.
+        </p>
+    </div>
+
+    <div class="hero-icon">
+        <i class="fa-solid fa-futbol"></i>
+    </div>
+</section>
+
+<h2 class="dashboard-heading">
+    <i class="fa-solid fa-chart-simple"></i>
+    Indicadores generales
+</h2>
+
+{% set indicadores = [
+    ('Jugadores registrados', reporte.cantidad_jugadores, 'fa-users', 'green'),
+    ('Jugadores activos', reporte.jugadores_activos, 'fa-user-check', 'green'),
+    ('Jugadores inactivos', reporte.jugadores_inactivos, 'fa-user-xmark', 'gray'),
+    ('Entrenamientos', reporte.total_entrenamientos, 'fa-dumbbell', 'blue'),
+    ('Partidos disputados', reporte.total_partidos, 'fa-futbol', 'blue'),
+    ('Goles a favor', reporte.goles_totales, 'fa-bullseye', 'green'),
+    ('Goles en contra', reporte.goles_contra_totales, 'fa-shield-halved', 'gray'),
+    ('Asistencias de gol', reporte.asistencias_totales, 'fa-handshake', 'purple'),
+    ('Diferencia de goles', reporte.diferencia_goles, 'fa-chart-line', 'green'),
+    ('Partidos ganados', reporte.partidos_ganados, 'fa-trophy', 'gold'),
+    ('Porcentaje de victorias', reporte.porcentaje_victorias|string + '%', 'fa-medal', 'gold'),
+    ('Asistencia promedio', reporte.porcentaje_asistencia_promedio|string + '%', 'fa-clipboard-check', 'purple')
+] %}
+
+<div class="dashboard-metrics">
+
+    {% for nombre, valor, icono, color in indicadores %}
+
+    <article class="metric-card">
+
+        <div class="metric-top">
+            <span>{{ nombre }}</span>
+
+            <div class="metric-icon {{ color }}">
+                <i class="fa-solid {{ icono }}"></i>
+            </div>
+        </div>
+
+        <strong class="metric-value">
+            {{ valor }}
+        </strong>
+
+    </article>
+
+    {% endfor %}
+
+</div>
+
+<div class="dashboard-charts">
+
+    <section class="box chart-panel">
+
+        <h3>
+            <i class="fa-solid fa-trophy"></i>
+            Resultados deportivos
+        </h3>
+
+        <p class="chart-description">
+            Distribución de los resultados del equipo.
+        </p>
+
+        {% set total = reporte.total_partidos %}
+        {% set ganados = reporte.partidos_ganados %}
+        {% set empatados = reporte.partidos_empatados %}
+        {% set perdidos = reporte.partidos_perdidos %}
+
+        {% set pg = ganados * 100 / total if total else 0 %}
+        {% set pe = empatados * 100 / total if total else 0 %}
+
+        <div class="results-chart">
+
+            <div class="donut-chart"
+                 style="background: conic-gradient(
+                    #198754 0% {{ pg }}%,
+                    #eab308 {{ pg }}% {{ pg + pe }}%,
+                    #dc3545 {{ pg + pe }}% 100%
+                 ); {% if not total %}background: #edf3ef;{% endif %}">
+
+                <div class="donut-center">
+                    <strong>{{ total }}</strong>
+                    <span>Partidos</span>
+                </div>
+
+            </div>
+
+            <div class="chart-legend">
+
+                <div>
+                    <span class="legend-dot won"></span>
+                    Ganados
+                    <strong>{{ ganados }}</strong>
+                </div>
+
+                <div>
+                    <span class="legend-dot drawn"></span>
+                    Empatados
+                    <strong>{{ empatados }}</strong>
+                </div>
+
+                <div>
+                    <span class="legend-dot lost"></span>
+                    Perdidos
+                    <strong>{{ perdidos }}</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="box chart-panel">
+
+        <h3>
+            <i class="fa-solid fa-futbol"></i>
+            Balance de goles
+        </h3>
+
+        <p class="chart-description">
+            Comparación entre goles anotados y recibidos.
+        </p>
+
+        {% set maximo = [
+            reporte.goles_totales,
+            reporte.goles_contra_totales,
+            1
+        ]|max %}
+
+        <div class="goal-stat">
+
+            <div class="goal-label">
+                <span>Goles a favor</span>
+                <strong>{{ reporte.goles_totales }}</strong>
+            </div>
+
+            <div class="goal-track">
+                <div class="goal-fill goal-positive"
+                     style="width: {{ reporte.goles_totales * 100 / maximo }}%">
+                </div>
+            </div>
+
+        </div>
+
+        <div class="goal-stat">
+
+            <div class="goal-label">
+                <span>Goles en contra</span>
+                <strong>{{ reporte.goles_contra_totales }}</strong>
+            </div>
+
+            <div class="goal-track">
+                <div class="goal-fill goal-negative"
+                     style="width: {{ reporte.goles_contra_totales * 100 / maximo }}%">
+                </div>
+            </div>
+
+        </div>
+
+        <div class="goal-summary">
+
+            <div>
+                <span>Diferencia de goles</span>
+                <strong>{{ reporte.diferencia_goles }}</strong>
+            </div>
+
+            <div>
+                <span>Victorias</span>
+                <strong>{{ reporte.porcentaje_victorias }}%</strong>
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+<h2 class="dashboard-heading">
+    <i class="fa-solid fa-bolt"></i>
+    Accesos rápidos
+</h2>
+
+<div class="quick-actions">
+
+    {% set accesos = [
+        ('jugadores', 'Gestionar jugadores', 'fa-users'),
+        ('entrenamientos', 'Entrenamientos', 'fa-dumbbell'),
+        ('asistencias', 'Control de asistencia', 'fa-clipboard-check'),
+        ('partidos', 'Gestionar partidos', 'fa-futbol'),
+        ('estadisticas', 'Estadísticas deportivas', 'fa-chart-column')
+    ] %}
+
+    {% for ruta, nombre, icono in accesos %}
+
+    <a class="quick-card" href="/web/{{ ruta }}">
+        <i class="fa-solid {{ icono }}"></i>
+        <span>{{ nombre }}</span>
+        <i class="fa-solid fa-chevron-right quick-arrow"></i>
+    </a>
+
+    {% endfor %}
+
+    <a class="quick-card" href="/docs">
+        <i class="fa-solid fa-code"></i>
+        <span>Documentación API</span>
+        <i class="fa-solid fa-chevron-right quick-arrow"></i>
+    </a>
+
+</div>
+
+<section class="box dashboard-section">
+
+    <h2 class="dashboard-heading">
+        <i class="fa-solid fa-calendar-days"></i>
+        Historial de partidos
+    </h2>
+
+    <div class="table-container">
+
+        <table class="table is-fullwidth">
+
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Rival</th>
+                    <th>Competencia</th>
+                    <th>Marcador</th>
+                    <th>Resultado</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for p in partidos|sort(attribute='fecha', reverse=true) %}
+
+                <tr>
+                    <td>{{ p.fecha }}</td>
+                    <td><strong>{{ p.rival }}</strong></td>
+                    <td>{{ p.competencia }}</td>
+
+                    <td>
+                        <span class="score">
+                            {{ p.goles_favor }} - {{ p.goles_contra }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {% if p.goles_favor > p.goles_contra %}
+
+                        <span class="result-tag result-won">
+                            Victoria
+                        </span>
+
+                        {% elif p.goles_favor == p.goles_contra %}
+
+                        <span class="result-tag result-drawn">
+                            Empate
+                        </span>
+
+                        {% else %}
+
+                        <span class="result-tag result-lost">
+                            Derrota
+                        </span>
+
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="5">
+                        No hay partidos registrados.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<section class="box dashboard-section">
+
+    <h2 class="dashboard-heading">
+        <i class="fa-solid fa-ranking-star"></i>
+        Rendimiento individual
+    </h2>
+
+    <div class="table-container">
+
+        <table class="table is-fullwidth">
+
+            <thead>
+                <tr>
+                    <th>Jugador</th>
+                    <th>Partidos</th>
+                    <th>Goles</th>
+                    <th>Asistencias</th>
+                    <th>Promedio minutos</th>
+                    <th>Asistencia a entrenamientos</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for j in jugadores|sort(attribute='goles', reverse=true) %}
+
+                <tr>
+                    <td>
+                        <strong>{{ j.nombre_completo }}</strong>
+                    </td>
+
+                    <td>{{ j.partidos_jugados }}</td>
+                    <td>{{ j.goles }}</td>
+                    <td>{{ j.asistencias }}</td>
+                    <td>{{ j.promedio_minutos }}</td>
+
+                    <td>
+                        <div class="attendance-cell">
+
+                            <progress class="progress is-success"
+                                      value="{{ j.porcentaje_asistencia }}"
+                                      max="100">
+                            </progress>
+
+                            <span>
+                                {{ j.porcentaje_asistencia }}%
+                            </span>
+
+                        </div>
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6">
+                        No hay jugadores registrados.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}

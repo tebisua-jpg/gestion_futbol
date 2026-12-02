@@ -21,6 +21,12 @@ class NoEncontradoError(ErrorAplicacion):
     codigo_http = 404
 
 
+class SolicitudInvalidaError(ErrorAplicacion):
+    """La petición es válida en formato pero no se puede atender tal cual (400)."""
+
+    codigo_http = 400
+
+
 class ConflictoError(ErrorAplicacion):
     """La operación viola una regla de negocio o de integridad (409)."""
 

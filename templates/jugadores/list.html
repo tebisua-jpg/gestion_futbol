@@ -1,0 +1,472 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<section class="dashboard-hero">
+    <div>
+        <p class="dashboard-eyebrow">ADMINISTRACIÓN DEPORTIVA</p>
+        <h1>Gestión de jugadores</h1>
+        <p>Administra el plantel, sus datos y fotografías.</p>
+    </div>
+
+    <div class="hero-icon">
+        <i class="fa-solid fa-users"></i>
+    </div>
+</section>
+
+<!-- Indicadores del plantel -->
+
+<div class="dashboard-metrics">
+
+    <article class="metric-card">
+        <div class="metric-top">
+            <span>Jugadores registrados</span>
+            <div class="metric-icon green">
+                <i class="fa-solid fa-users"></i>
+            </div>
+        </div>
+        <strong class="metric-value">{{ total_jugadores }}</strong>
+    </article>
+
+    <article class="metric-card">
+        <div class="metric-top">
+            <span>Jugadores activos</span>
+            <div class="metric-icon green">
+                <i class="fa-solid fa-user-check"></i>
+            </div>
+        </div>
+        <strong class="metric-value">{{ jugadores_activos }}</strong>
+    </article>
+
+    <article class="metric-card">
+        <div class="metric-top">
+            <span>Jugadores inactivos</span>
+            <div class="metric-icon gray">
+                <i class="fa-solid fa-user-xmark"></i>
+            </div>
+        </div>
+        <strong class="metric-value">{{ jugadores_inactivos }}</strong>
+    </article>
+
+</div>
+
+<!-- Buscador y filtros -->
+
+<section class="box">
+
+    <h2 class="title is-5">
+        <i class="fa-solid fa-filter"></i>
+        Buscar jugadores
+    </h2>
+
+    <form method="get" action="/web/jugadores">
+
+        <div class="formgrid">
+
+            <div class="field">
+                <label class="label">Buscar</label>
+                <input class="input"
+                       type="search"
+                       name="q"
+                       value="{{ q }}"
+                       placeholder="Nombre o número de camiseta">
+            </div>
+
+            <div class="field">
+                <label class="label">Posición</label>
+
+                <select class="input" name="posicion">
+                    <option value="">Todas las posiciones</option>
+
+                    {% for opcion in campos.posicion.enum %}
+                    <option value="{{ opcion }}"
+                            {% if posicion == opcion %}selected{% endif %}>
+                        {{ opcion|capitalize }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="field">
+                <label class="label">Estado</label>
+
+                <select class="input" name="estado">
+                    <option value="">Todos los estados</option>
+                    <option value="activo"
+                            {% if estado == 'activo' %}selected{% endif %}>
+                        Activos
+                    </option>
+                    <option value="inactivo"
+                            {% if estado == 'inactivo' %}selected{% endif %}>
+                        Inactivos
+                    </option>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="buttons mt-4">
+
+            <button class="button is-success" type="submit">
+                <span class="icon">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </span>
+                <span>Buscar</span>
+            </button>
+
+            <a class="button" href="/web/jugadores">
+                Limpiar filtros
+            </a>
+
+            <a class="button is-success is-light"
+               href="#registro-jugador">
+                <span class="icon">
+                    <i class="fa-solid fa-user-plus"></i>
+                </span>
+                <span>Nuevo jugador</span>
+            </a>
+
+        </div>
+
+    </form>
+
+</section>
+
+<!-- Tabla de jugadores -->
+
+<section class="box">
+
+    <h2 class="title is-5">
+        <i class="fa-solid fa-list"></i>
+        Plantel deportivo
+    </h2>
+
+    <p class="subtitle is-6">
+        {{ registros|length }} jugadores encontrados
+    </p>
+
+    <div class="table-container">
+
+        <table class="table is-fullwidth is-hoverable">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Fotografía</th>
+                    <th>Jugador</th>
+                    <th>Edad</th>
+                    <th>Posición</th>
+                    <th>Camiseta</th>
+                    <th>Estatura</th>
+                    <th>Peso</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+            {% for r in registros %}
+
+                <tr>
+
+                    <td>{{ r.id }}</td>
+
+                    <td>
+                        <div class="player-photo">
+
+                            {% if r.foto %}
+                            <img class="avatar"
+                                 src="{{ r.foto }}"
+                                 alt="Fotografía del jugador"
+                                 onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+                            {% endif %}
+
+                            <div class="player-placeholder"
+                                 {% if r.foto %}hidden{% endif %}>
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+
+                        </div>
+                    </td>
+
+                    <td>
+                        <strong>{{ r.nombre_completo }}</strong>
+                    </td>
+
+                    <td>{{ r.edad }} años</td>
+
+                    <td>{{ r.posicion|capitalize }}</td>
+
+                    <td>
+                        <span class="shirt-number">
+                            {{ r.numero_camiseta }}
+                        </span>
+                    </td>
+
+                    <td>{{ r.estatura }} m</td>
+
+                    <td>{{ r.peso }} kg</td>
+
+                    <td>
+
+                        {% if r.estado == 'activo' %}
+
+                        <span class="tag status-active">
+                            <i class="fa-solid fa-circle-check mr-1"></i>
+                            Activo
+                        </span>
+
+                        {% else %}
+
+                        <span class="tag status-inactive">
+                            <i class="fa-solid fa-circle-xmark mr-1"></i>
+                            Inactivo
+                        </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        <button class="button is-small"
+                                type="button"
+                                data-edit='{{ r|tojson }}'>
+
+                            <span class="icon">
+                                <i class="fa-solid fa-pen"></i>
+                            </span>
+                            <span>Editar</span>
+
+                        </button>
+
+                        {% if r.estado == 'activo' %}
+
+                        <button class="button is-small is-danger is-light"
+                                type="button"
+                                data-delete="{{ r.id }}">
+
+                            <span class="icon">
+                                <i class="fa-solid fa-user-minus"></i>
+                            </span>
+                            <span>Dar de baja</span>
+
+                        </button>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+            {% else %}
+
+                <tr>
+                    <td colspan="10" class="has-text-centered py-6">
+                        <i class="fa-solid fa-users fa-2x mb-3"></i>
+                        <p>No se encontraron jugadores.</p>
+                    </td>
+                </tr>
+
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<!-- Formulario de registro y edición -->
+
+<section class="box" id="registro-jugador">
+
+    <h2 class="title is-4" id="form-title">
+        Nuevo jugador
+    </h2>
+
+    <p class="subtitle is-6">
+        Completa la información personal y deportiva.
+    </p>
+
+    <form id="record-form" data-module="jugadores">
+
+        <div class="formgrid">
+
+            <div class="field">
+                <label class="label" for="nombre_completo">
+                    Nombre completo
+                </label>
+
+                <input class="input"
+                       id="nombre_completo"
+                       name="nombre_completo"
+                       data-type="string"
+                       minlength="3"
+                       maxlength="100"
+                       placeholder="Nombre y apellido"
+                       required>
+            </div>
+
+            <div class="field">
+                <label class="label" for="edad">Edad</label>
+
+                <input class="input"
+                       type="number"
+                       id="edad"
+                       name="edad"
+                       data-type="integer"
+                       min="14"
+                       max="50"
+                       required>
+            </div>
+
+            <div class="field">
+                <label class="label" for="posicion">
+                    Posición
+                </label>
+
+                <select class="input"
+                        id="posicion"
+                        name="posicion"
+                        data-type="string"
+                        required>
+
+                    {% for opcion in campos.posicion.enum %}
+                    <option value="{{ opcion }}">
+                        {{ opcion|capitalize }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="field">
+                <label class="label" for="numero_camiseta">
+                    Número de camiseta
+                </label>
+
+                <input class="input"
+                       type="number"
+                       id="numero_camiseta"
+                       name="numero_camiseta"
+                       data-type="integer"
+                       min="1"
+                       max="99"
+                       required>
+            </div>
+
+            <div class="field">
+                <label class="label" for="estatura">
+                    Estatura (m)
+                </label>
+
+                <input class="input"
+                       type="number"
+                       id="estatura"
+                       name="estatura"
+                       data-type="number"
+                       min="1.40"
+                       max="2.20"
+                       step="any"
+                       placeholder="1.80"
+                       required>
+            </div>
+
+            <div class="field">
+                <label class="label" for="peso">
+                    Peso (kg)
+                </label>
+
+                <input class="input"
+                       type="number"
+                       id="peso"
+                       name="peso"
+                       data-type="number"
+                       min="40"
+                       max="130"
+                       step="any"
+                       placeholder="75.5"
+                       required>
+            </div>
+
+            <div class="field">
+                <label class="label" for="estado">
+                    Estado
+                </label>
+
+                <select class="input"
+                        id="estado"
+                        name="estado"
+                        data-type="string">
+
+                    <option value="activo">Activo</option>
+                    <option value="inactivo">Inactivo</option>
+
+                </select>
+            </div>
+
+            <div class="field">
+                <label class="label" for="foto">
+                    URL de fotografía
+                </label>
+
+                <input class="input"
+                       id="foto"
+                       name="foto"
+                       data-type="string"
+                       maxlength="300"
+                       placeholder="Opcional">
+            </div>
+
+        </div>
+
+        <hr>
+
+        <div class="field">
+
+            <label class="label" for="photo-file">
+                <i class="fa-solid fa-camera"></i>
+                Subir fotografía
+            </label>
+
+            <input type="file"
+                   id="photo-file"
+                   accept="image/jpeg,image/png,image/webp">
+
+            <p class="help">
+                Formatos JPG, PNG y WEBP. Máximo 5 MB.
+            </p>
+
+            <img id="photo-preview"
+                 class="photo-preview"
+                 alt="Vista previa"
+                 hidden>
+
+        </div>
+
+        <p id="feedback" role="alert"></p>
+
+        <div class="buttons mt-4">
+
+            <button class="button is-success" type="submit">
+                <span class="icon">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                </span>
+                <span>Guardar jugador</span>
+            </button>
+
+            <button class="button" type="reset">
+                Cancelar
+            </button>
+
+        </div>
+
+    </form>
+
+</section>
+
+{% endblock %}

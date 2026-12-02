@@ -52,3 +52,14 @@ def test_no_se_pueden_bajar_los_goles_por_debajo_de_los_de_los_jugadores(
         f"/partidos/{partido['id']}", json=datos_partido(goles_favor=1, goles_contra=1)
     )
     assert respuesta.status_code == 409
+
+
+def test_filtrar_partidos_por_rival_y_competencia(cliente):
+    cliente.post("/partidos", json=datos_partido(rival="Deportivo Cali", competencia="Liga BetPlay"))
+    cliente.post("/partidos", json=datos_partido(rival="Atlético Nacional", competencia="Copa Colombia"))
+
+    por_rival = cliente.get("/partidos", params={"rival": "atletico"}).json()
+    por_competencia = cliente.get("/partidos", params={"competencia": "liga"}).json()
+    assert [p["rival"] for p in por_rival] == ["Atlético Nacional"]
+    assert [p["rival"] for p in por_competencia] == ["Deportivo Cali"]
+    assert len(cliente.get("/partidos").json()) == 2

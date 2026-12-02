@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="dashboard-hero report-hero">
+    <div>
+        <p class="dashboard-eyebrow">ANÁLISIS DEPORTIVO</p>
+        <h1>Reportes de rendimiento</h1>
+        <p>Indicadores generales e individuales del equipo.</p>
+    </div>
+    <div class="hero-icon">
+        <i class="fa-solid fa-chart-pie"></i>
+    </div>
+</section>
+
+<div class="report-toolbar no-print">
+    <div>
+        <h2 class="dashboard-heading">Resumen deportivo</h2>
+        <p class="subtitle is-6">
+            Información actualizada del equipo.
+        </p>
+    </div>
+    <div class="buttons">
+        <button class="button is-success" onclick="window.print()">
+            <i class="fa-solid fa-print mr-2"></i>
+            Imprimir / PDF
+        </button>
+        <a class="button" href="/web">
+            <i class="fa-solid fa-house mr-2"></i>
+            Inicio
+        </a>
+    </div>
+</div>
+
+{% set grupos = [
+    ('Plantel y entrenamientos', 'fa-users', [
+        ('cantidad_jugadores', 'Jugadores registrados', 'fa-users', 'green'),
+        ('jugadores_activos', 'Jugadores activos', 'fa-user-check', 'green'),
+        ('jugadores_inactivos', 'Jugadores inactivos', 'fa-user-xmark', 'gray'),
+        ('total_entrenamientos', 'Entrenamientos', 'fa-dumbbell', 'blue'),
+        ('porcentaje_asistencia_promedio', 'Asistencia promedio', 'fa-percent', 'purple')
+    ]),
+    ('Resultados deportivos', 'fa-trophy', [
+        ('total_partidos', 'Partidos registrados', 'fa-futbol', 'blue'),
+        ('partidos_ganados', 'Victorias', 'fa-trophy', 'green'),
+        ('partidos_empatados', 'Empates', 'fa-handshake', 'gold'),
+        ('partidos_perdidos', 'Derrotas', 'fa-chart-line', 'red'),
+        ('porcentaje_victorias', 'Porcentaje de victorias', 'fa-percent', 'green')
+    ]),
+    ('Producción ofensiva y balance', 'fa-chart-column', [
+        ('goles_totales', 'Goles a favor', 'fa-futbol', 'green'),
+        ('goles_contra_totales', 'Goles en contra', 'fa-shield', 'red'),
+        ('diferencia_goles', 'Diferencia de goles', 'fa-scale-balanced', 'blue'),
+        ('asistencias_totales', 'Asistencias de gol', 'fa-handshake', 'purple')
+    ])
+] %}
+
+{% for titulo, icono, indicadores in grupos %}
+<section class="report-group">
+    <h2 class="dashboard-heading">
+        <i class="fa-solid {{ icono }}"></i>
+        {{ titulo }}
+    </h2>
+
+    <div class="dashboard-metrics report-metrics">
+        {% for clave, nombre, ico, color in indicadores %}
+        <article class="metric-card">
+            <div class="metric-top">
+                <span>{{ nombre }}</span>
+                <div class="metric-icon {{ color }}">
+                    <i class="fa-solid {{ ico }}"></i>
+                </div>
+            </div>
+            <strong class="metric-value">
+                {% if 'porcentaje' in clave %}
+                    {{ '%.2f'|format(reporte[clave]) }}%
+                {% elif clave == 'diferencia_goles' and reporte[clave] > 0 %}
+                    +{{ reporte[clave] }}
+                {% else %}
+                    {{ reporte[clave] }}
+                {% endif %}
+            </strong>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endfor %}
+
+<section class="box report-player-panel">
+    <h2 class="dashboard-heading">
+        <i class="fa-solid fa-ranking-star"></i>
+        Rendimiento individual
+    </h2>
+    <p class="subtitle is-6">
+        Estadísticas deportivas y asistencia de cada jugador.
+    </p>
+
+    <div class="table-container">
+        <table class="table is-fullwidth is-hoverable module-table report-table">
+            <thead>
+                <tr>
+                    <th>Jugador</th>
+                    <th>Partidos</th>
+                    <th>Goles</th>
+                    <th>Asistencias de gol</th>
+                    <th>Promedio de minutos</th>
+                    <th>Asistencia</th>
+                    <th>Sesiones asistidas</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for j in jugadores %}
+                <tr>
+                    <td><strong>{{ j.nombre_completo }}</strong></td>
+                    <td>{{ j.partidos_jugados }}</td>
+                    <td><span class="module-pill">{{ j.goles }}</span></td>
+                    <td>{{ j.asistencias }}</td>
+                    <td>{{ '%.1f'|format(j.promedio_minutos) }} min</td>
+                    <td>
+                        {% if j.entrenamientos_registrados %}
+                        <div class="attendance-cell">
+                            <progress class="progress is-success"
+                                value="{{ j.porcentaje_asistencia }}"
+                                max="100"
+                                aria-label="Porcentaje de asistencia">
+                            </progress>
+                            <span>{{ '%.1f'|format(j.porcentaje_asistencia) }}%</span>
+                        </div>
+                        {% else %}
+                        <span class="tag is-light">Sin registros</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {{ j.entrenamientos_asistidos }} /
+                        {{ j.entrenamientos_registrados }}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="has-text-centered py-5">
+                        No hay jugadores registrados.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<p class="report-footnote">
+    El promedio de asistencia del equipo considera a los jugadores
+    con registros de asistencia. Las asistencias de gol corresponden
+    a las estadísticas individuales de los partidos.
+</p>
+
+{% endblock %}

@@ -1,0 +1,41 @@
+
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Gestión Fútbol{% endblock %}</title>
+
+    <!-- Framework Bulma -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css">
+
+    <!-- Iconos Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <!-- Estilos personalizados -->
+    <link rel="stylesheet" href="/static/css/style.css?v=2">
+</head>
+
+<body>
+
+    {% include 'partial/navbar.html' %}
+
+    <main class="section main-content">
+        <div class="container is-fluid">
+            {% block content %}
+            {% endblock %}
+        </div>
+    </main>
+
+    {% include 'partial/footer.html' %}
+
+    <script src="/static/js/app.js?v=3" defer></script>
+
+    {% block scripts %}
+    {% endblock %}
+
+</body>
+</html>

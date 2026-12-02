@@ -26,3 +26,20 @@ datos/*.tmp
 
 # Variables de entorno
 .env
+*.db
+datos/images/
+
+
+# Seguridad adicional V1
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.bak
+*.backup
+*.sqlite
+*.sqlite3
+*.log
+.coverage.*

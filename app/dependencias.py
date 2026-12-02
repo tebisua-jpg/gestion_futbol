@@ -4,13 +4,13 @@ from typing import Annotated
 
 from fastapi import Depends, Request
 
-from app.repositorios.almacen import Almacen
-from app.servicios.asistencias import ServicioAsistencias
-from app.servicios.entrenamientos import ServicioEntrenamientos
-from app.servicios.estadisticas import ServicioEstadisticas
-from app.servicios.jugadores import ServicioJugadores
-from app.servicios.partidos import ServicioPartidos
-from app.servicios.reportes import ServicioReportes
+from data.csv.almacen import Almacen
+from servicios.asistencias import ServicioAsistencias
+from servicios.entrenamientos import ServicioEntrenamientos
+from servicios.estadisticas import ServicioEstadisticas
+from servicios.jugadores import ServicioJugadores
+from servicios.partidos import ServicioPartidos
+from servicios.reportes import ServicioReportes
 
 
 def obtener_almacen(request: Request) -> Almacen:

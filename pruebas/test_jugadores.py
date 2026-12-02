@@ -48,9 +48,76 @@ def test_actualizar_jugador(cliente, jugador):
     assert cliente.get(f"/jugadores/{jugador['id']}").json()["estado"] == "lesionado"
 
 
-def test_eliminar_jugador(cliente, jugador):
-    assert cliente.delete(f"/jugadores/{jugador['id']}").status_code == 204
+def test_eliminar_jugador_es_baja_logica_y_conserva_el_registro(cliente, jugador):
+    respuesta = cliente.delete(f"/jugadores/{jugador['id']}")
+    assert respuesta.status_code == 200
+    assert respuesta.json()["estado"] == "inactivo"
+    # El registro sigue existiendo (histórico).
+    consulta = cliente.get(f"/jugadores/{jugador['id']}")
+    assert consulta.status_code == 200
+    assert consulta.json()["estado"] == "inactivo"
+
+
+def test_los_inactivos_se_pueden_listar_y_filtrar(cliente, jugador):
+    cliente.post(
+        "/jugadores", json=datos_jugador(nombre_completo="Luis Rojas Pérez", numero_camiseta=4)
+    )
+    cliente.delete(f"/jugadores/{jugador['id']}")
+
+    activos = cliente.get("/jugadores", params={"estado": "activo"}).json()
+    inactivos = cliente.get("/jugadores", params={"estado": "inactivo"}).json()
+    assert [j["nombre_completo"] for j in activos] == ["Luis Rojas Pérez"]
+    assert [j["id"] for j in inactivos] == [jugador["id"]]
+
+
+def test_dar_de_baja_dos_veces_no_falla(cliente, jugador):
+    assert cliente.delete(f"/jugadores/{jugador['id']}").status_code == 200
+    assert cliente.delete(f"/jugadores/{jugador['id']}").status_code == 200
+
+
+def test_un_jugador_dado_de_baja_libera_su_camiseta(cliente, jugador):
+    cliente.delete(f"/jugadores/{jugador['id']}")
+    nuevo = cliente.post("/jugadores", json=datos_jugador(nombre_completo="Pedro Gómez Ruiz"))
+    assert nuevo.status_code == 201
+
+
+def test_no_se_puede_reactivar_si_la_camiseta_fue_tomada(cliente, jugador):
+    cliente.delete(f"/jugadores/{jugador['id']}")
+    cliente.post("/jugadores", json=datos_jugador(nombre_completo="Pedro Gómez Ruiz"))
+    reactivar = cliente.put(f"/jugadores/{jugador['id']}", json=datos_jugador(estado="activo"))
+    assert reactivar.status_code == 409
+
+
+def test_eliminacion_permanente_de_jugador_sin_historial(cliente, jugador):
+    respuesta = cliente.delete(f"/jugadores/{jugador['id']}", params={"permanente": True})
+    assert respuesta.status_code == 200
     assert cliente.get(f"/jugadores/{jugador['id']}").status_code == 404
+
+
+def test_baja_de_jugador_inexistente_devuelve_404(cliente):
+    assert cliente.delete("/jugadores/999").status_code == 404
+
+
+def test_buscar_jugador_por_nombre_sin_distinguir_tildes_ni_mayusculas(cliente, jugador):
+    cliente.post(
+        "/jugadores", json=datos_jugador(nombre_completo="Luis Rojas Pérez", numero_camiseta=4)
+    )
+    respuesta = cliente.get("/jugadores/buscar", params={"nombre": "ANDRES"})
+    assert respuesta.status_code == 200
+    assert [j["nombre_completo"] for j in respuesta.json()] == ["Andrés Felipe Castro"]
+    assert len(cliente.get("/jugadores/buscar", params={"nombre": "perez"}).json()) == 1
+
+
+def test_buscar_jugador_por_numero_de_camiseta(cliente, jugador):
+    resultado = cliente.get("/jugadores/buscar", params={"numero_camiseta": 9}).json()
+    assert [j["id"] for j in resultado] == [jugador["id"]]
+    assert cliente.get("/jugadores/buscar", params={"numero_camiseta": 10}).json() == []
+
+
+def test_buscar_sin_criterios_devuelve_400_en_espanol(cliente):
+    respuesta = cliente.get("/jugadores/buscar")
+    assert respuesta.status_code == 400
+    assert "criterio" in respuesta.json()["detalle"]
 
 
 def test_numero_de_camiseta_duplicado_devuelve_409(cliente, jugador):
@@ -104,9 +171,11 @@ def test_la_foto_es_opcional(cliente):
     assert respuesta.json()["foto"] is None
 
 
-def test_no_se_puede_eliminar_jugador_con_asistencias(cliente, jugador):
+def test_eliminacion_permanente_bloqueada_si_tiene_asistencias(cliente, jugador):
     entrenamiento = cliente.post("/entrenamientos", json=datos_entrenamiento()).json()
     cliente.post("/asistencias", json=datos_asistencia(jugador["id"], entrenamiento["id"]))
 
-    respuesta = cliente.delete(f"/jugadores/{jugador['id']}")
+    respuesta = cliente.delete(f"/jugadores/{jugador['id']}", params={"permanente": True})
     assert respuesta.status_code == 409
+    # La baja lógica sí está permitida y conserva el histórico.
+    assert cliente.delete(f"/jugadores/{jugador['id']}").status_code == 200

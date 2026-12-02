@@ -4,12 +4,16 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+from routers import web, multimedia
+from data.image_storage import IMAGES_DIR
+from templating import ROOT
 
 from app import __version__
 from app.config import obtener_directorio_datos
 from app.manejadores_errores import registrar_manejadores_de_errores
-from app.repositorios.almacen import Almacen
-from app.routers import asistencias, entrenamientos, estadisticas, jugadores, partidos, reportes
+from data.almacen import crear_almacen
+from routers import asistencias, entrenamientos, estadisticas, jugadores, partidos, reportes
 
 DESCRIPCION = """
 API REST para administrar un equipo de fútbol: **jugadores**, **entrenamientos**,
@@ -19,7 +23,7 @@ rendimiento por jugador y del equipo completo.
 ### Características
 * CRUD completo de los cinco módulos.
 * Validación de datos con **Pydantic** (mensajes de error en español).
-* Persistencia en archivos **CSV** dentro de la carpeta `datos/` (se crean solos).
+* Persistencia PostgreSQL mediante DATABASE_URL o CSV para desarrollo local.
 * Reglas de integridad: números de camiseta únicos, referencias válidas entre módulos,
   una sola asistencia por jugador y entrenamiento, y goles de jugadores coherentes
   con el marcador del partido.
@@ -42,7 +46,7 @@ ETIQUETAS = [
 @asynccontextmanager
 async def ciclo_de_vida(app: FastAPI):
     """Al iniciar la app se crean (si no existen) la carpeta y los CSV."""
-    app.state.almacen = Almacen(app.state.directorio_datos)
+    app.state.almacen = crear_almacen(app.state.directorio_datos, app.state.forzar_csv)
     yield
 
 
@@ -63,10 +67,17 @@ def crear_app(directorio_datos: Path | None = None) -> FastAPI:
         Path(directorio_datos) if directorio_datos else obtener_directorio_datos()
     )
 
+    app.state.forzar_csv = directorio_datos is not None
     registrar_manejadores_de_errores(app)
 
     for modulo in (jugadores, entrenamientos, asistencias, partidos, estadisticas, reportes):
         app.include_router(modulo.router)
+
+    app.include_router(web.router)
+    app.include_router(multimedia.router)
+    IMAGES_DIR.mkdir(parents=True, exist_ok=True)
+    app.mount("/images", StaticFiles(directory=IMAGES_DIR), name="images")
+    app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 
     @app.get("/", tags=["General"], summary="Información de la API")
     def raiz():
