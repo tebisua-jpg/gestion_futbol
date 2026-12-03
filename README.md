@@ -12,7 +12,9 @@ python scripts/cargar_datos_ejemplo.py
 python -m uvicorn main:app --reload
 ```
 
-Interfaz: http://127.0.0.1:8000/web ; Swagger: http://127.0.0.1:8000/docs . Sin DATABASE_URL se usan CSV locales. Los datos de ejemplo son ficticios.
+Interfaz: https://gestion-futbol-czm0.onrender.com/web
+usuario: admin
+contraseña:123456789101112
 
 ## Neon y Supabase
 
